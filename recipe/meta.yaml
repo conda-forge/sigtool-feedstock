@@ -20,6 +20,7 @@ requirements:
     - {{ stdlib('c') }}
     - cmake
     - make
+    - pkgconf
   host:
     - openssl
 
@@ -33,6 +34,7 @@ outputs:
         - {{ stdlib('c') }}
         - cmake
         - make
+        - pkgconf
       host:
         - openssl
     test:
@@ -48,6 +50,7 @@ outputs:
         - {{ stdlib('c') }}
         - cmake
         - make
+        - pkgconf
       host:
         - openssl
       run:
@@ -67,6 +70,7 @@ outputs:
         - {{ stdlib('c') }}
         - cmake
         - make
+        - pkgconf
       host:
         - openssl
       run:
