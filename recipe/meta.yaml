@@ -5,7 +5,7 @@ package:
   version: {{ version }}
 
 source:
-  url: https://github.com/thefloweringash/sigtool/archive/refs/tags/v{{ version }}.tar.gz
+  url: https://github.com/nix-community/sigtool/archive/refs/tags/v{{ version }}.tar.gz
   sha256: dacb2167f975b4230481346f8065b5cad2ab2c64902485592768fc4205dc0e47
   patches:
     - patches/0001-find-codesign_allocate-next-to-it.patch
@@ -81,7 +81,7 @@ outputs:
         - sigtool-codesign -h
 
 about:
-  home: https://github.com/thefloweringash/sigtool
+  home: https://github.com/nix-community/sigtool
   license: MIT
   license_file: LICENSE
   summary: A minimal multicall binary providing helpers for working with embedded signatures in Mach-O files.
