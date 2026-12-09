@@ -1,17 +1,17 @@
-From 267dfad563ad320d3dadb9febb16b19f5d542f38 Mon Sep 17 00:00:00 2001
+From 950225c5a4ddd887c9a8ac7f52b14ffd9d7610d1 Mon Sep 17 00:00:00 2001
 From: Isuru Fernando <isuruf@gmail.com>
 Date: Fri, 14 Jan 2022 19:37:41 +0200
 Subject: [PATCH] find codesign_allocate next to it
 
 ---
- commands.cpp | 49 ++++++++++++++++++++++++++++++++++++++++++-------
- 1 file changed, 42 insertions(+), 7 deletions(-)
+ commands.cpp | 49 +++++++++++++++++++++++++++++++++++++++++++------
+ 1 file changed, 43 insertions(+), 6 deletions(-)
 
 diff --git a/commands.cpp b/commands.cpp
-index 5dbdfb4..827588f 100644
+index 37762f7..0c15b12 100644
 --- a/commands.cpp
 +++ b/commands.cpp
-@@ -9,6 +9,12 @@
+@@ -9,7 +9,14 @@
  #include <sys/types.h>
  #include <sys/wait.h>
  
@@ -21,10 +21,12 @@ index 5dbdfb4..827588f 100644
 +#include <dlfcn.h>
 +#include <dirent.h>
 +
+ #include "bundle.h"
++
  #include "commands.h"
  #include "macho.h"
- #include "signature.h"
-@@ -254,6 +260,39 @@ static std::string inferIdentifier(const std::string& filename) {
+ #include "resources.h"
+@@ -408,6 +415,39 @@ static std::string inferIdentifier(const std::string& filename) {
      return basename;
  }
  
@@ -61,27 +63,24 @@ index 5dbdfb4..827588f 100644
 +    return std::string("codesign_allocate");
 +}
 +
- int Commands::codesign(const CodesignOptions &options, const std::string &filename) {
-     std::string identifier = options.identifier;
-     if (identifier.empty()) {
-@@ -310,14 +349,10 @@ int Commands::codesign(const CodesignOptions &options, const std::string &filena
+ // Sign a single Mach-O file in place (handles allocation via codesign_allocate
+ // and injection of the new signature). `signTemplate` carries everything the
+ // CodeDirectory needs; `binaryFile` and `force` are flow control.
+@@ -457,14 +497,11 @@ static void signOneMachO(const Commands::SignOptions &signTemplate,
+ 
      pid_t pid;
      char **spawnArgs = toSpawnArgs(arguments);
- 
 -    const char *codesign_allocate = getenv("CODESIGN_ALLOCATE");
 -    if (!codesign_allocate) {
 -        codesign_allocate = "codesign_allocate";
 -    }
--
 +    std::string codesign_allocate = get_codesign_allocate_executable();
+ 
      int spawn_result;
 -    if ((spawn_result = posix_spawnp(&pid, codesign_allocate, nullptr, nullptr, spawnArgs, environ)) != 0) {
 -        throw std::runtime_error{std::string{"Failed to spawn codesign_allocate: "} + strerror(spawn_result)};
 +    if ((spawn_result = posix_spawnp(&pid, codesign_allocate.c_str(), nullptr, nullptr, spawnArgs, environ)) != 0) {
 +        throw std::runtime_error{std::string{"Failed to spawn "} + codesign_allocate + std::string{": "} + strerror(spawn_result)};
-     };
+     }
  
      int codesign_status;
--- 
-2.34.1
-
